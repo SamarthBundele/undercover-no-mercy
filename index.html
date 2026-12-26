@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mole: No Mercy</title>
+<meta name="claude:search" content="A free pass-the-phone party word game of Civilians, Undercovers and Mr. White. Players get secret words, give clues and vote, with optional chaos rule cards, on a colorful spy-night page.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#fff6e6;--ink:#2a1038;--box:#fff;--pink:#d6195f;--gold:#ffb400;--teal:#08756d;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#22092e;--ink:#fff1dc;--box:#3a1649;--teal:#4fd8c9;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#22092e;--ink:#fff1dc;--box:#3a1649;--teal:#4fd8c9;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:24px 18px}
+h1{font-size:clamp(38px,12vw,56px);line-height:.95;margin:0 0 10px;font-weight:800}
+h2{font-size:28px;line-height:1.1;margin:0 0 12px}
+button,select,textarea{font:inherit;color:inherit;border:2px solid var(--ink);border-radius:14px;background:var(--box);padding:12px;width:100%;margin:5px 0;cursor:pointer}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:default}
+.go{background:var(--pink);color:#fff;font-weight:800;box-shadow:0 5px 0 var(--ink)}
+.on{background:var(--gold);color:#2a1038;font-weight:800}
+.row{display:flex;gap:8px;align-items:center}
+.num{font-size:44px;font-weight:800;text-align:center;flex:1}
+.row>button.sq{width:64px}
+label{display:block;margin:10px 0}
+.screen{animation:in .9s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(24px) rotate(2deg)}}
+.card{perspective:900px;height:300px;margin:16px 0;padding:0;border:0;background:none}
+.flip{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.4s ease-in-out}
+.hand{font-size:90px;text-align:center;margin:20px;animation:bob 1.6s ease-in-out infinite alternate}
+ol{padding:0;list-style-position:inside}li{background:var(--box);border:2px solid transparent;border-radius:14px;padding:10px;margin:6px 0}li.now{border-color:var(--pink);background:var(--gold);color:#2a1038;font-weight:800;transform:scale(1.04)}li.said{opacity:.5}li{transition:all .6s}
+.open .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;text-align:center;border:3px solid var(--ink)}
+.front{background:repeating-linear-gradient(45deg,#d6195f 0 18px,#b01250 18px 36px);color:#fff;font-size:26px;font-weight:800}
+.back{background:var(--box);transform:rotateY(180deg)}
+.word{font-size:40px;font-weight:800}
+.chaos{background:var(--gold);color:#2a1038;border-radius:20px;padding:18px;margin:12px 0;animation:deal .7s}
+@keyframes deal{from{transform:translateY(-80px) rotate(-14deg) scale(.6);opacity:0}}
+.out{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+.bit{position:fixed;top:-12px;width:9px;height:16px;animation:fall 2.4s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.win{color:var(--teal)}
+body{min-height:100vh;background:url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' width='190' height='190' opacity='.14' font-size='34'><text x='10' y='45'>🕵️</text><text x='110' y='85'>🔍</text><text x='30' y='145'>🎩</text><text x='125' y='175'>🕶️</text></svg>"),radial-gradient(circle at 10% 5%,#ff2d7a66,transparent 45%),radial-gradient(circle at 95% 45%,#00c2b366,transparent 45%),radial-gradient(circle at 20% 95%,#ffb40066,transparent 45%),var(--bg);background-attachment:fixed}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:110px;pointer-events:none;opacity:.25;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='110' fill='%237b3fa0'><path d='M0 110V60h25V35h20v40h20V15h8V5h6v10h8v70h25V45h30v30h18V25h25v85z'/></svg>") repeat-x bottom}
+main{position:relative;z-index:1}
+h1{text-align:center;text-shadow:4px 4px 0 var(--gold)}
+.cast{display:flex;gap:8px;text-align:center;font-size:14px;margin:14px 0}
+.cast div{flex:1;background:var(--box);border:2px solid var(--ink);border-radius:18px;padding:8px;animation:bob 3s ease-in-out infinite alternate}
+.cast div:nth-child(2){animation-delay:-1s}.cast div:nth-child(3){animation-delay:-2s}
+@keyframes bob{to{transform:translateY(-8px) rotate(2deg)}}
+svg.who{width:72px;height:72px;display:block;margin:auto}
+.row>span{flex:1;font-weight:800}.row>b{font-size:30px;min-width:40px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const BANK={
+Desi:"Chai,Coffee,Lassi,Buttermilk,Nimbu pani,Sugarcane juice|Vada pav,Samosa,Pav bhaji,Misal,Kachori,Dabeli|Holi,Diwali,Navratri,Ganesh Chaturthi,Eid,Christmas|Auto rickshaw,Taxi,Local train,Metro,BEST bus,Scooter|Saree,Lehenga,Kurta,Sherwani,Dupatta,Dhoti|Cricket,Kabaddi,Kho kho,Carrom,Gilli danda,Badminton|Biryani,Pulao,Khichdi,Fried rice,Curd rice,Poha|Gulab jamun,Rasgulla,Jalebi,Ladoo,Modak,Barfi",
+Food:"Pizza,Burger,Sandwich,Taco,Momo,Frankie|Mango,Papaya,Banana,Pineapple,Watermelon,Guava|Ice cream,Kulfi,Milkshake,Cake,Pudding,Chocolate|Ketchup,Mayonnaise,Pickle,Chutney,Jam,Honey|Spoon,Fork,Ladle,Chopsticks,Tongs,Straw",
+Places:"Beach,River,Lake,Waterfall,Swimming pool,Water park|School,College,Library,Office,Museum,Coaching class|Airport,Railway station,Bus stop,Harbour,Petrol pump,Toll booth|Temple,Palace,Fort,Cave,Monument,Lighthouse|Mall,Market,Supermarket,Exhibition,Food court,Kirana store|Hospital,Clinic,Pharmacy,Gym,Salon,Spa",
+Things:"Phone,Laptop,Tablet,Television,Smartwatch,Camera|Fan,Air cooler,AC,Heater,Fridge,Washing machine|Pillow,Blanket,Mattress,Sofa,Chair,Hammock|Pen,Pencil,Marker,Crayon,Chalk,Paintbrush|Umbrella,Raincoat,Cap,Helmet,Sunglasses,Mask|Guitar,Flute,Tabla,Harmonium,Drum,Violin",
+Fun:"Doctor,Nurse,Dentist,Surgeon,Vet,Chemist|Tiger,Lion,Leopard,Cheetah,Wolf,Bear|Wedding,Birthday,Engagement,Farewell,Reunion,Housewarming|Superhero,Villain,Wizard,Ninja,Pirate,Detective|Instagram,YouTube,WhatsApp,Snapchat,LinkedIn,Telegram|Dream,Memory,Wish,Secret,Rumour,Prank"};
+const CARDS=[
+["🤐 Mime only","No words. Act out your clue."],
+["☝️ One word","Your clue is exactly one word."],
+["⏱️ Panic clock","Give your clue within 3 seconds. Friends count aloud."],
+["💀 Double trouble","The group votes out two players this round."],
+["🗡️ Revenge","The player you vote out drags one more down with them."],
+["🛡️ Shield","The first speaker cannot be voted out."],
+["🎤 Interrogation","After clues, each player may be asked one yes or no question."],
+["🎬 Filmy","Give your clue as a film dialogue or song title."],
+["🌫️ Fog","Eliminated roles stay secret this round."],
+["🔇 Silent vote","No discussion. Count to three and point."]];
+const $=document.getElementById('app'),R=a=>a[Math.random()*a.length|0];
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let cfg={n:5,names:'',mercy:true,u:1,w:1,cat:'Mix'},used=[],G,score=Object.create(null);
+function icon(r){const bg={Civilian:'#00a99d',Undercover:'#d6195f','Mr. White':'#7b3fa0'}[r];
+const extra=r=='Undercover'?'<path d="M14 28h52L56 24 52 8H28l-4 16z" fill="#2a1038"/><path d="M24 37h14v8H26zM42 37h14l-2 8H42zM36 38h8v3h-8z" fill="#2a1038"/>':r=='Mr. White'?'<text x="40" y="52" text-anchor="middle" font-size="34" font-weight="800" fill="#7b3fa0">?</text>':'<circle cx="32" cy="38" r="3.5"/><circle cx="48" cy="38" r="3.5"/><path d="M30 49q10 10 20 0" fill="none" stroke="#2a1038" stroke-width="4"/>';
+return `<svg class="who" viewBox="0 0 80 80" role="img" aria-label="${r}"><circle cx="40" cy="40" r="40" fill="${bg}"/><path d="M14 76q26-30 52 0" fill="#fff1dc"/><circle cx="40" cy="40" r="22" fill="${r=='Mr. White'?'#fff':'#ffd2a6'}"/>${extra}</svg>`}
+try{used=JSON.parse(localStorage.getItem('used'))||[]}catch(e){}
+function view(h){$.innerHTML='<div class="screen">'+h+'</div>';scrollTo(0,0)}
+function on(sel,f){$.querySelectorAll(sel).forEach((e,i)=>e.onclick=()=>f(e,i))}
+
+function home(){
+const c=cfg,m=!c.mercy,max=(c.n-1)/2|0;
+c.u=Math.max(0,Math.min(c.u,max));c.w=Math.max(0,Math.min(c.w,max-c.u));if(!(c.u+c.w))c.u=1;
+const step=(k,l)=>`<div class="row"><span>${l}</span><button class="sq" data-k="${k}" data-d="-1" aria-label="Fewer ${l}">−</button><b>${c[k]}</b><button class="sq" data-k="${k}" data-d="1" aria-label="More ${l}">+</button></div>`;
+view(`<h1>Undercover<br>No Mercy</h1><p style="text-align:center">One phone, 3 to 12 friends. Trust nobody.</p>
+<div class="cast">${['Civilian','Undercover','Mr. White'].map((r,i)=>`<div>${icon(r)}<b>${r}</b><br>${['Gets the word','Gets a similar word','Gets no word'][i]}</div>`).join('')}</div>
+${step('n','👥 Players')}${step('u','🕵️ Undercover')}${step('w','❓ Mr. White')}<p>${c.n-c.u-c.w} civilians</p>
+<div class="row"><button data-m="0" class="${m?'':'on'}">No Mercy</button><button data-m="1" class="${m?'on':''}">Classic</button></div>
+<label>Words<select id="cat">${['Mix',...Object.keys(BANK)].map(k=>`<option ${k==c.cat?'selected':''}>${k}</option>`).join('')}</select></label>
+<label>Names (optional, separated by commas)<textarea id="names" rows="2">${esc(c.names)}</textarea></label>
+<label>Your own words (optional): two words with a comma. Ask a non-player to type them.<textarea id="own" rows="1">${esc(c.own||'')}</textarea></label><details><summary>How to play</summary><p>Civilians share one word, Undercovers get a similar one, Mr. White gets none. Nobody is told if they are Civilian or Undercover. Take turns giving a clue, then vote someone out. A caught Mr. White can still win by guessing the Civilians’ word. Civilians win when all others are out. The others win if only 1 Civilian is left.</p></details><button class="go" id="start">Deal the words</button>`);
+const q=id=>document.getElementById(id);
+const save=()=>{c.names=q('names').value;c.cat=q('cat').value;c.own=q('own').value};
+on('[data-k]',e=>{save();const k=e.dataset.k;c[k]+=+e.dataset.d;
+if(k=='n')c.n=Math.min(12,Math.max(3,c.n));
+if(k!='n'){const o=k=='u'?'w':'u',mx=(c.n-1)/2|0;c[k]=Math.max(0,Math.min(c[k],mx));c[o]=Math.min(c[o],mx-c[k]);if(!(c[k]+c[o]))c[o]=1}
+home()});
+on('[data-m]',(e,i)=>{save();c.mercy=i==0;home()});
+q('start').onclick=()=>{save();deal()};
+}
+
+function pickWords(){
+const all=[];
+for(const k in BANK){if(cfg.cat!='Mix'&&cfg.cat!=k)continue;
+BANK[k].split('|').forEach(g=>{const w=g.split(',');w.forEach((a,i)=>w.slice(i+1).forEach(b=>all.push([a,b])))})}
+let fresh=all.filter(p=>!used.includes(p.join('/')));
+if(!fresh.length){used=[];fresh=all}
+const p=R(fresh);used.push(p.join('/'));
+try{localStorage.setItem('used',JSON.stringify(used))}catch(e){}
+return shuffle([...p]);
+}
+
+function deal(){
+const own=(cfg.own||'').split(',').map(s=>esc(s.trim())).filter(Boolean);
+const n=cfg.n,[civ,mole]=own.length==2?shuffle(own):pickWords(),names=cfg.names.split(',').map(s=>s.trim());
+const roles=[...Array(cfg.u).fill('Undercover'),...Array(cfg.w).fill('Mr. White')];
+while(roles.length<n)roles.push('Civilian');
+shuffle(roles);
+G={civ,round:0,deck:[],p:roles.map((r,i)=>({name:names[i]||'Player '+(i+1),r,alive:true,word:r=='Undercover'?mole:r=='Mr. White'?'':civ}))};
+reveal(0);
+}
+
+function secret(p,done,label){
+const t=p.r=='Mr. White'?icon(p.r)+'<div class="word">You are Mr. White</div><p>You have no word. Bluff, then guess theirs.</p>':`<div class="word">${p.word}</div><p>Remember it. Don’t say it.</p>`;
+view(`<h2>${esc(p.name)}, only you look</h2><button class="card" id="c"><div class="flip"><div class="face front">Tap to flip</div><div class="face back" id="b"></div></div></button><button class="go" id="ok" disabled>${label}</button>`);
+const c=document.getElementById('c'),ok=document.getElementById('ok');
+c.onclick=()=>{if(c.classList.contains('open'))return;document.getElementById('b').innerHTML=t;c.classList.add('open');setTimeout(()=>ok.disabled=false,1500)};
+ok.onclick=()=>{ok.disabled=true;c.disabled=true;c.classList.remove('open');setTimeout(done,1500)};
+}
+function reveal(i){const p=G.p[i];
+view(`<h2 style="text-align:center">Pass the phone to ${esc(p.name)}</h2><p class="hand">📱</p><button class="go" id="me" disabled>I am ${esc(p.name)}</button>`);
+const b=document.getElementById('me');setTimeout(()=>b.disabled=false,1500);
+b.onclick=()=>secret(p,()=>i+1<G.p.length?reveal(i+1):newRound(),'Hide my word')}
+
+function newRound(){
+G.round++;G.extra=0;G.card=null;
+if(cfg.mercy){if(!G.deck.length)G.deck=shuffle([...CARDS]);G.card=G.deck.pop()}
+const alive=G.p.filter(p=>p.alive),s=alive.filter(p=>p.r!='Mr. White');
+G.first=R(s.length?s:alive);
+G.order=[G.first,...shuffle(alive.filter(p=>p!==G.first))];G.turn=0;
+const t=G.card?G.card[0]:'';
+if(t.includes('Double')||t.includes('Revenge'))G.extra=1;
+table();
+}
+function table(){
+const a=G.p.filter(p=>p.alive);
+view(`<h2>Round ${G.round}</h2>${G.card?`<div class="chaos"><h2>${G.card[0]}</h2>${G.card[1]}</div>`:''}<p>Speaking order. One clue each.</p><ol>${G.order.map((p,i)=>`<li class="${i<G.turn?'said':i==G.turn?'now':''}">${esc(p.name)}</li>`).join('')}</ol>${G.turn<G.order.length?'<button class="go" id="nx">Done, next player</button>':'<p>Discuss. Who sounds different?</p><button id="tm">⏱️ Start 60 second timer</button><button class="go" id="v">Vote now</button>'}<button id="pk">I forgot my word</button>`);
+if(G.turn<G.order.length)document.getElementById('nx').onclick=()=>{G.turn++;table()};else document.getElementById('v').onclick=()=>vote();
+const tm=document.getElementById('tm');if(tm)tm.onclick=()=>{let s=60;tm.disabled=true;const tick=()=>{if(!tm.isConnected)return;if(!s){tm.textContent='Time is up';return}tm.textContent=s--+' seconds left';setTimeout(tick,1000)};tick()};
+document.getElementById('pk').onclick=()=>{view('<h2>Who are you?</h2>'+a.map(p=>`<button>${esc(p.name)}</button>`).join(''));on('button',(e,i)=>secret(a[i],table,'Hide'))};
+}
+function vote(by){
+const a=G.p.filter(p=>p.alive&&p!==by),shield=G.card&&G.card[0].includes('Shield');
+view(`<h2>${by&&G.card[0].includes('Revenge')?esc(by.name)+', take someone with you':'Who goes out?'}</h2>${a.map(p=>`<button class="pick" ${shield&&p===G.first?'disabled':''}>${esc(p.name)}</button>`).join('')}<p>Tie? The tied players give one more clue, then vote again.</p><button class="go" id="k" disabled>Eliminate</button>`);
+let sel;const k=document.getElementById('k');
+on('.pick',(e,i)=>{sel=a[i];$.querySelectorAll('.pick').forEach(x=>x.classList.toggle('on',x===e));k.disabled=false;k.textContent='Eliminate '+sel.name});
+k.onclick=()=>eliminate(sel,!!by);
+}
+function eliminate(p,second){
+p.alive=false;G.last=p;
+const fog=G.card&&G.card[0].includes('Fog');
+view(`<div class="out"><h2>${esc(p.name)} is out</h2><div class="chaos">${fog&&p.r!='Mr. White'?'🌫️ Their role stays secret.':icon(p.r)+'<p style="text-align:center">Role: '+p.r+'</p>'}</div></div>${p.r=='Mr. White'?'<p>Last chance: say the civilians’ word aloud.</p><button id="s">Show the answer</button><div id="j"></div>':'<button class="go" id="n">Continue</button>'}`);
+const next=()=>{
+const a=G.p.filter(x=>x.alive),bad=a.filter(x=>x.r!='Civilian').length;
+if(!bad)return end('Civilians win','Every infiltrator is out.');
+if(a.length-bad<=1)return end('Infiltrators win','Nobody can stop them now.');
+if(G.extra){G.extra=0;return vote(p)}
+newRound()};
+if(p.r!='Mr. White'){document.getElementById('n').onclick=next;return}
+document.getElementById('s').onclick=e=>{e.target.remove();document.getElementById('j').innerHTML=`<p class="word">${G.civ}</p><button id="y">They guessed it</button><button id="x">They missed</button>`;
+document.getElementById('y').onclick=()=>end('Mr. White wins',p.name+' guessed the word.');document.getElementById('x').onclick=next};
+}
+function end(title,why){
+G.p.forEach(p=>{const pts=title[0]=='C'?(p.r=='Civilian'?2:0):title[0]=='M'?(p===G.last?6:0):p.alive&&p.r!='Civilian'?(p.r=='Undercover'?10:6):0;score[p.name]=(score[p.name]||0)+pts});
+const board='<h2>🏆 Leaderboard</h2><ol>'+Object.entries(score).sort((a,b)=>b[1]-a[1]).map(([n,s])=>`<li>${esc(n)}: ${s} points</li>`).join('')+'</ol>';
+view(`<h1 class="win">${title}</h1><p>${esc(why)}</p>${G.p.map(p=>`<p>${p.r=='Civilian'?'🙂':p.r=='Undercover'?'🕵️':'❓'} <b>${esc(p.name)}</b>: ${p.r}${p.word?', '+p.word:''}</p>`).join('')}${board}<button class="go" id="again">Play again</button><button id="rs">Reset scores</button><button id="h">Change setup</button>`);
+document.getElementById('again').onclick=deal;document.getElementById('rs').onclick=e=>{score=Object.create(null);$.querySelector('ol').innerHTML='';e.target.disabled=true};document.getElementById('h').onclick=home;
+for(let i=0;i<60;i++){const b=document.createElement('i');b.className='bit';b.style.cssText=`left:${Math.random()*100}%;background:${R(['#d6195f','#ffb400','#08a89b'])};animation-delay:${Math.random()}s`;document.body.append(b);setTimeout(()=>b.remove(),3600)}
+}
+home();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "undercover-no-mercy",
+  "deploy": {
+    "install": "true",
+    "build": "mkdir -p dist && cp index.html dist/",
+    "output_directory": "dist"
+  },
+  "env": { "production": {}, "preview": {} }
+}
